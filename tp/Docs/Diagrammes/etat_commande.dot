@@ -1,0 +1,19 @@
+digraph S {
+  rankdir=LR; nodesep=0.7; ranksep=1.0;
+  node [fontname="Arial" fontsize=11 shape=box style="rounded,filled" fillcolor="#FFFFFF" color="#000000" margin="0.25,0.12"];
+  edge [fontname="Arial" fontsize=9 color="#000000" arrowhead=vee arrowsize=0.8];
+  init [shape=circle style=filled fillcolor=black label="" width=0.2];
+  fin  [shape=doublecircle style=filled fillcolor=black label="" width=0.12];
+  Creee [label="Créée"];
+  Confirmee [label="Confirmée\n\nentry / envoyer emails"];
+  Expediee [label="Expédiée"];
+  Livree [label="Livrée"];
+  Annulee [label="Annulée"];
+  init -> Creee [label="valider panier [panier non vide]\n/ Order.Create(client, panier)"];
+  Creee -> Confirmee [label="Confirm()"];
+  Confirmee -> Expediee [label="Ship()"];
+  Expediee -> Livree [label="Deliver()"];
+  Creee -> Annulee [label="Cancel()"];
+  Confirmee -> Annulee [label="Cancel()"];
+  Livree -> fin; Annulee -> fin;
+}

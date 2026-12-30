@@ -1,0 +1,80 @@
+﻿@page
+@* Page d'accueil (page unique du client). Le code C# est dans Index.cshtml.cs. *@
+@* @model : le PageModel dont on utilise les données (Model.Movies, Model.Message...) *@
+@model IndexModel
+@{
+    ViewData["Title"] = "Accueil";
+    var cardData = new ViewDataDictionary(ViewData) { ["SearchString"] = Model.SearchString, ["MovieGenre"] = Model.MovieGenre };
+}
+
+@* Bandeau d'accueil : affiché seulement sans recherche ni filtre *@
+@if (!Model.IsFiltered)
+{
+    <section class="hero">
+        <div>
+            <h1 class="display-5 fw-bold">Vos films préférés, en un clic.</h1>
+            <p class="lead">Ajoutez vos films au panier : il est gardé 30 jours sur ce navigateur. Confirmation par email.</p>
+            <a href="#catalogue" class="btn btn-light btn-lg"><i class="bi bi-film"></i> Voir tous les films</a>
+        </div>
+    </section>
+}
+
+@* Message après un ajout au panier (TempData) *@
+@if (Model.Message != null)
+{
+    <div class="alert alert-success d-flex align-items-center gap-2" role="alert">
+        <i class="bi bi-check-circle-fill"></i>
+        <span>@Model.Message</span>
+        <a asp-page="/Cart/Index" class="alert-link ms-auto">Voir le panier <i class="bi bi-arrow-right"></i></a>
+    </div>
+}
+
+@* Section "Dernières sorties" (4 films les plus récents) *@
+@if (Model.LatestMovies.Any())
+{
+    <h2 class="h4 mb-3">Dernières sorties</h2>
+    <div class="movie-gallery mb-5">
+        @foreach (var item in Model.LatestMovies)
+        {
+            <partial name="_MovieCard" model="item" view-data="cardData" />
+        }
+    </div>
+}
+
+@* Section "Tous les films" + formulaire de recherche (GET : les filtres vont dans l'URL) *@
+<section class="page-header" id="catalogue">
+    <div>
+        <h2 class="h4 mb-1"><i class="bi bi-film"></i> Tous les films et séries</h2>
+        <p class="text-secondary mb-0">@Model.Movies.Count titre(s)</p>
+    </div>
+
+    <form method="get" action="#catalogue" class="filter-bar">
+        <select asp-for="MovieGenre" asp-items="Model.Genres" class="form-select" aria-label="Genre">
+            <option value="">Tous les genres</option>
+        </select>
+        <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-search"></i></span>
+            <input type="text" asp-for="SearchString" class="form-control" placeholder="Rechercher un titre..." />
+        </div>
+        <button type="submit" class="btn btn-dark">Filtrer</button>
+    </form>
+</section>
+
+@* Aucun résultat / sinon grille de films (chaque carte = partial _MovieCard) *@
+@if (!Model.Movies.Any())
+{
+    <div class="empty-state">
+        <i class="bi bi-camera-reels"></i>
+        <p>Aucun film ne correspond à votre recherche.</p>
+        <a asp-page="/Index" class="btn btn-outline-dark">Voir tous les films</a>
+    </div>
+}
+else
+{
+    <div class="movie-gallery">
+        @foreach (var item in Model.Movies)
+        {
+            <partial name="_MovieCard" model="item" view-data="cardData" />
+        }
+    </div>
+}

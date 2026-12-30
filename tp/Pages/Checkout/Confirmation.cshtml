@@ -1,0 +1,28 @@
+@page
+@model tp.Pages.Checkout.ConfirmationModel
+
+@{
+    ViewData["Title"] = "Commande confirmée";
+}
+
+<div class="confirmation card shadow-sm">
+    <div class="card-body text-center p-5">
+        <i class="bi bi-check-circle-fill confirmation-icon"></i>
+        <h1 class="h3 mt-3">Merci pour votre commande !</h1>
+        <p class="text-secondary">Votre commande <strong>@Model.OrderNumber</strong> d'un montant de <strong>@Model.OrderTotal</strong> a bien été enregistrée.</p>
+        @if (Model.EmailError == null)
+        {
+            <p class="text-secondary">
+                <i class="bi bi-envelope"></i> Un email de confirmation a été envoyé à <strong>@Model.CustomerEmail</strong>.
+            </p>
+        }
+        else
+        {
+            <div class="alert alert-warning text-start">
+                <i class="bi bi-exclamation-triangle"></i> L'email de confirmation n'a pas pu être envoyé.<br />
+                <small>Cause : @Model.EmailError</small>
+            </div>
+        }
+        <a asp-page="/Index" class="btn btn-primary mt-2"><i class="bi bi-film"></i> Retour au catalogue</a>
+    </div>
+</div>

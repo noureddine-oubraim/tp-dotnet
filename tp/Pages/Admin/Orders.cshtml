@@ -1,0 +1,50 @@
+﻿@page
+@* Admin : liste des commandes + boutons pour changer leur état *@
+@model tp.Pages.Admin.OrdersModel
+@{
+    ViewData["Title"] = "Commandes";
+}
+
+<h1 class="h3 mb-3"><i class="bi bi-receipt"></i> Commandes</h1>
+
+@if (Model.Message != null)
+{
+    <div class="alert alert-warning">@Model.Message</div>
+}
+
+@if (!Model.Orders.Any())
+{
+    <p class="text-secondary">Aucune commande pour le moment.</p>
+}
+else
+{
+    <div class="card shadow-sm">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr><th>N°</th><th>Date</th><th>Client</th><th class="text-center">Articles</th><th class="text-end">Total</th><th>État</th><th class="text-end">Actions</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var o in Model.Orders)
+                {
+                    <tr>
+                        <td><strong>@o.Number</strong></td>
+                        <td>@o.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>@o.CustomerName<div class="small text-secondary">@o.CustomerEmail</div></td>
+                        <td class="text-center">@o.Lines.Sum(l => l.Quantity)</td>
+                        <td class="text-end">@o.Total.ToString("C")</td>
+@* Badge coloré de l'état (partial) *@
+                        <td><partial name="_OrderStatusBadge" model="o.Status" /></td>
+                        <td class="text-end">
+                            @* Boutons affichés seulement si la transition est permise (CanShip, CanDeliver, CanCancel) *@
+                            <form method="post" class="d-inline-flex gap-1">
+                                @if (o.CanShip) { <button asp-page-handler="Ship" asp-route-id="@o.Id" class="btn btn-sm btn-outline-info">Expédier</button> }
+                                @if (o.CanDeliver) { <button asp-page-handler="Deliver" asp-route-id="@o.Id" class="btn btn-sm btn-outline-success">Livrée</button> }
+                                @if (o.CanCancel) { <button asp-page-handler="Cancel" asp-route-id="@o.Id" class="btn btn-sm btn-outline-danger">Annuler</button> }
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

@@ -1,0 +1,21 @@
+digraph G {
+  rankdir=TB; splines=polyline; nodesep=0.6; ranksep=0.75; 
+  node [shape=plaintext fontname="Arial" fontsize=10];
+  edge [fontname="Arial" fontsize=9 color="#000000" labeldistance=1.8 labelangle=25 arrowsize=0.8];
+  "Movie" [label=<<TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" BGCOLOR="#FFFFFF" COLOR="#000000"><TR><TD CELLPADDING="5"><B>Movie</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">- Id : int<BR ALIGN="LEFT"/>- Title : string<BR ALIGN="LEFT"/>- ReleaseDate : DateTime<BR ALIGN="LEFT"/>- Genre : string<BR ALIGN="LEFT"/>- Price : decimal<BR ALIGN="LEFT"/>- Rating : string<BR ALIGN="LEFT"/>- ImageUrl : string<BR ALIGN="LEFT"/></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5"> </TD></TR></TABLE>>];
+  "Order" [label=<<TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" BGCOLOR="#FFFFFF" COLOR="#000000"><TR><TD CELLPADDING="5"><B>Order</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">- Id : int<BR ALIGN="LEFT"/>- Number : string<BR ALIGN="LEFT"/>- CustomerName : string<BR ALIGN="LEFT"/>- CustomerEmail : string<BR ALIGN="LEFT"/>- CreatedAt : DateTime<BR ALIGN="LEFT"/>- Status : OrderStatus<BR ALIGN="LEFT"/>- Total : decimal<BR ALIGN="LEFT"/></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+ Create(customer, cart) : Order<BR ALIGN="LEFT"/>+ Confirm()<BR ALIGN="LEFT"/>+ Ship()<BR ALIGN="LEFT"/>+ Deliver()<BR ALIGN="LEFT"/>+ Cancel()<BR ALIGN="LEFT"/>- MoveTo(target, allowedFrom)<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+  "OrderLine" [label=<<TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" BGCOLOR="#FFFFFF" COLOR="#000000"><TR><TD CELLPADDING="5"><B>OrderLine</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">- Id : int<BR ALIGN="LEFT"/>- MovieId : int<BR ALIGN="LEFT"/>- Title : string<BR ALIGN="LEFT"/>- UnitPrice : decimal<BR ALIGN="LEFT"/>- Quantity : int<BR ALIGN="LEFT"/></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+ LineTotal() : decimal<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+  "OrderStatus" [label=<<TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" BGCOLOR="#FFFFFF" COLOR="#000000"><TR><TD CELLPADDING="5"><FONT POINT-SIZE="9">«enumeration»</FONT><BR/><B>OrderStatus</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">Creee<BR ALIGN="LEFT"/>Confirmee<BR ALIGN="LEFT"/>Expediee<BR ALIGN="LEFT"/>Livree<BR ALIGN="LEFT"/>Annulee<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+  "Customer" [label=<<TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" BGCOLOR="#FFFFFF" COLOR="#000000"><TR><TD CELLPADDING="5"><B>Customer</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">- FullName : string<BR ALIGN="LEFT"/>- Email : string<BR ALIGN="LEFT"/></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5"> </TD></TR></TABLE>>];
+  "CartItem" [label=<<TABLE BORDER="1" CELLBORDER="1" CELLSPACING="0" BGCOLOR="#FFFFFF" COLOR="#000000"><TR><TD CELLPADDING="5"><B>CartItem</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">- MovieId : int<BR ALIGN="LEFT"/>- Title : string<BR ALIGN="LEFT"/>- Price : decimal<BR ALIGN="LEFT"/>- ImageUrl : string<BR ALIGN="LEFT"/>- Quantity : int<BR ALIGN="LEFT"/></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT" CELLPADDING="5">+ Total() : decimal<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+  "n1" [shape=note style=filled fillcolor="#FFFFFF" color="#000000" fontsize=10 label="Panier conservé dans le cookie\nRpMovie.Cart (30 jours)"];
+  {rank=same; Order; OrderStatus;}
+  {rank=same; OrderLine; Customer; CartItem; n1;}
+  "Order" -> "OrderLine" [arrowtail=diamond dir=back arrowhead=none taillabel="1" headlabel="1..*" label=" contient "];
+  "Order" -> "OrderStatus" [arrowhead=vee headlabel="1"];
+  "Order" -> "Customer" [arrowhead=vee style=dashed label=" «use» "];
+  "Order" -> "CartItem" [arrowhead=vee style=dashed label=" créée à partir de "];
+  "OrderLine" -> "Movie" [arrowhead=vee taillabel="*" headlabel="1"];
+  "CartItem" -> "Movie" [arrowhead=vee taillabel="*" headlabel="1"];
+  "CartItem" -> "n1" [arrowhead=none style=dashed constraint=false];
+}

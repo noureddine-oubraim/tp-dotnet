@@ -1,0 +1,40 @@
+@* Layout de la partie ADMINISTRATION (menu latéral). La partie client utilise _Layout.cshtml. *@
+@{
+    string current = ViewContext.RouteData.Values["page"]?.ToString() ?? "";
+    string Active(string prefix) => current.StartsWith(prefix) ? "active" : "";
+}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Admin RpMovie</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="admin-body">
+    <div class="admin-wrapper">
+        <aside class="admin-sidebar">
+            <a class="admin-brand" asp-page="/Admin/Dashboard"><i class="bi bi-camera-reels"></i> RpMovie <span>Admin</span></a>
+            <nav class="nav flex-column">
+                <a class="nav-link @Active("/Admin/Dashboard")" asp-page="/Admin/Dashboard"><i class="bi bi-bar-chart-line"></i> Tableau de bord</a>
+                <a class="nav-link @Active("/MoviePages")" asp-page="/MoviePages/Index"><i class="bi bi-film"></i> Films</a>
+                <a class="nav-link @Active("/Admin/Orders")" asp-page="/Admin/Orders"><i class="bi bi-receipt"></i> Commandes</a>
+                <a class="nav-link @Active("/Admin/Import")" asp-page="/Admin/Import"><i class="bi bi-cloud-download"></i> Importer (OMDb)</a>
+            </nav>
+            <a class="nav-link admin-back" asp-page="/Index"><i class="bi bi-shop"></i> Voir la boutique</a>
+        </aside>
+
+        <main class="admin-content">
+            @RenderBody()
+        </main>
+    </div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

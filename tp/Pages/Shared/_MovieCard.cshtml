@@ -1,0 +1,27 @@
+﻿@* Carte d'un film (partial réutilisé dans "Dernières sorties" et "Tous les films") *@
+@model tp.Models.Movie
+@{
+    var search = ViewData["SearchString"] as string;
+    var genre = ViewData["MovieGenre"] as string;
+}
+<article class="movie-card shop-card">
+    <div class="poster">
+        <img src="@(Model.ImageUrl ?? "https://placehold.co/300x450?text=No+Image")" alt="Affiche de @Model.Title" loading="lazy" />
+        @if (!string.IsNullOrEmpty(Model.Rating))
+        {
+            <span class="rating-badge">@Model.Rating</span>
+        }
+    </div>
+    <div class="movie-info">
+        <h5 class="text-truncate" title="@Model.Title">@Model.Title</h5>
+        <p><span class="genre-pill">@Model.Genre</span> · @Model.ReleaseDate.Year</p>
+        <p class="price">@Model.Price.ToString("C")</p>
+        @* Bouton Ajouter : POST vers Index.OnPostAddToCartAsync(id). Le jeton anti-falsification est ajouté automatiquement *@
+        <form method="post" asp-page="/Index" asp-page-handler="AddToCart" asp-route-id="@Model.Id"
+              asp-route-SearchString="@search" asp-route-MovieGenre="@genre">
+            <button type="submit" class="btn btn-primary w-100">
+                <i class="bi bi-cart-plus"></i> Ajouter au panier
+            </button>
+        </form>
+    </div>
+</article>

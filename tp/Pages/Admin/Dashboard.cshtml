@@ -1,0 +1,119 @@
+@page
+@model tp.Pages.Admin.DashboardModel
+
+@{
+    ViewData["Title"] = "Tableau de bord";
+}
+
+<section class="page-header">
+    <div>
+        <h1 class="h3 mb-1"><i class="bi bi-bar-chart-line"></i> Tableau de bord</h1>
+        <p class="text-secondary mb-0">Vue d'ensemble du catalogue</p>
+    </div>
+    <a asp-page="/MoviePages/Index" class="btn btn-outline-dark"><i class="bi bi-pencil-square"></i> Gérer les films</a>
+</section>
+
+<div class="kpi-row">
+    <div class="kpi-tile"><span class="kpi-label">Films</span><span class="kpi-value">@Model.MovieCount</span></div>
+    <div class="kpi-tile"><span class="kpi-label">Genres</span><span class="kpi-value">@Model.GenreCount</span></div>
+    <div class="kpi-tile"><span class="kpi-label">Prix moyen</span><span class="kpi-value">@Model.AveragePrice.ToString("C")</span></div>
+    <div class="kpi-tile"><span class="kpi-label">Valeur du catalogue</span><span class="kpi-value">@Model.CatalogValue.ToString("C")</span></div>
+</div>
+
+@if (Model.Stats.Any())
+{
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card shadow-sm chart-card">
+                <div class="card-body">
+                    <h2 class="h6">Nombre de films par genre</h2>
+                    <div class="chart-box"><canvas id="countChart" role="img" aria-label="Nombre de films par genre"></canvas></div>
+                    <details class="mt-2">
+                        <summary>Voir les données</summary>
+                        <table class="table table-sm mt-2 mb-0">
+                            <thead><tr><th>Genre</th><th class="text-end">Films</th></tr></thead>
+                            <tbody>
+                                @foreach (var s in Model.Stats)
+                                {
+                                    <tr><td>@s.Genre</td><td class="text-end">@s.Count</td></tr>
+                                }
+                            </tbody>
+                        </table>
+                    </details>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card shadow-sm chart-card">
+                <div class="card-body">
+                    <h2 class="h6">Prix moyen par genre ($)</h2>
+                    <div class="chart-box"><canvas id="priceChart" role="img" aria-label="Prix moyen par genre"></canvas></div>
+                    <details class="mt-2">
+                        <summary>Voir les données</summary>
+                        <table class="table table-sm mt-2 mb-0">
+                            <thead><tr><th>Genre</th><th class="text-end">Prix moyen</th></tr></thead>
+                            <tbody>
+                                @foreach (var s in Model.Stats)
+                                {
+                                    <tr><td>@s.Genre</td><td class="text-end">@s.AveragePrice.ToString("C")</td></tr>
+                                }
+                            </tbody>
+                        </table>
+                    </details>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+else
+{
+    <div class="empty-state"><i class="bi bi-inbox"></i><p>Aucun film pour l'instant.</p></div>
+}
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script>
+        const labels = @Json.Serialize(Model.Stats.Select(s => s.Genre));
+        const counts = @Json.Serialize(Model.Stats.Select(s => s.Count));
+        const prices = @Json.Serialize(Model.Stats.Select(s => s.AveragePrice));
+
+        // Une seule série par graphique -> une seule couleur, pas de légende ; infobulle au survol.
+        function barChart(canvasId, values, formatValue, integerTicks) {
+            new Chart(document.getElementById(canvasId), {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: values,
+                        backgroundColor: '#257de0',
+                        hoverBackgroundColor: '#1b64be',
+                        borderRadius: { topLeft: 4, topRight: 4 },
+                        borderSkipped: 'bottom',
+                        maxBarThickness: 36
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { callbacks: { label: ctx => formatValue(ctx.parsed.y) } }
+                    },
+                    scales: {
+                        x: { grid: { display: false }, ticks: { color: '#666666' } },
+                        y: {
+                            beginAtZero: true,
+                            border: { display: false },
+                            grid: { color: '#eeeeee' },
+                            ticks: { color: '#666666', precision: integerTicks ? 0 : undefined }
+                        }
+                    }
+                }
+            });
+        }
+
+        // DRY : une seule fonction pour les deux graphiques.
+        barChart('countChart', counts, v => v + ' film(s)', true);
+        barChart('priceChart', prices, v => '$' + v.toFixed(2), false);
+    </script>
+}

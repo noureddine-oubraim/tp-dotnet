@@ -1,0 +1,12 @@
+@model tp.Models.OrderStatus
+@{
+    var (label, css) = Model switch
+    {
+        tp.Models.OrderStatus.Creee => ("Créée", "secondary"),
+        tp.Models.OrderStatus.Confirmee => ("Confirmée", "primary"),
+        tp.Models.OrderStatus.Expediee => ("Expédiée", "info"),
+        tp.Models.OrderStatus.Livree => ("Livrée", "success"),
+        _ => ("Annulée", "danger")
+    };
+}
+<span class="badge text-bg-@css">@label</span>

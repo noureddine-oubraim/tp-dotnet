@@ -1,0 +1,96 @@
+﻿@page
+@* Page panier. Le code C# est dans Index.cshtml.cs (Items, Count, Total, handlers Increase/Decrease/Remove/Clear) *@
+@model tp.Pages.Cart.IndexModel
+
+@{
+    ViewData["Title"] = "Panier";
+}
+
+<section class="page-header">
+    <div>
+        <h1 class="h3 mb-1"><i class="bi bi-cart3"></i> Mon panier</h1>
+        <p class="text-secondary mb-0">
+            @Model.Count article(s)
+            <span class="badge text-bg-secondary ms-2"><i class="bi bi-floppy"></i> Panier sauvegardé 30 jours sur ce navigateur</span>
+        </p>
+    </div>
+</section>
+
+@* Panier vide / sinon liste des lignes + récapitulatif *@
+@if (!Model.Items.Any())
+{
+    <div class="empty-state">
+        <i class="bi bi-cart-x"></i>
+        <p>Votre panier est vide.</p>
+        <a asp-page="/Index" class="btn btn-primary"><i class="bi bi-film"></i> Découvrir les films</a>
+    </div>
+}
+else
+{
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card shadow-sm">
+                <ul class="list-group list-group-flush">
+                    @foreach (var item in Model.Items)
+                    {
+                        <li class="list-group-item cart-line">
+                            <img src="@(item.ImageUrl ?? "https://placehold.co/60x90?text=?")" alt="Affiche de @item.Title" class="cart-img" />
+                            <div class="flex-grow-1">
+                                <div class="fw-semibold">@item.Title</div>
+                                <div class="text-secondary small">@item.Price.ToString("C") / unité</div>
+                            </div>
+
+                            @* Boutons - / quantité / + : chaque bouton est un petit formulaire POST vers un handler *@
+                            <div class="qty-control" aria-label="Quantité">
+                                <form method="post" asp-page-handler="Decrease" asp-route-id="@item.MovieId">
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary" aria-label="Diminuer"><i class="bi bi-dash"></i></button>
+                                </form>
+                                <span class="qty">@item.Quantity</span>
+                                <form method="post" asp-page-handler="Increase" asp-route-id="@item.MovieId">
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary" aria-label="Augmenter"><i class="bi bi-plus"></i></button>
+                                </form>
+                            </div>
+
+                            <div class="line-total">@item.Total.ToString("C")</div>
+
+                            @* Poubelle : retire le film (OnPostRemove) *@
+                            <form method="post" asp-page-handler="Remove" asp-route-id="@item.MovieId">
+                                <button type="submit" class="btn btn-sm btn-link text-danger" title="Retirer" aria-label="Retirer @item.Title">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </li>
+                    }
+                </ul>
+            </div>
+
+            <div class="d-flex justify-content-between mt-3">
+                <a asp-page="/Index" class="btn btn-outline-dark"><i class="bi bi-arrow-left"></i> Continuer mes achats</a>
+                @* Vider tout le panier (OnPostClear) *@
+                <form method="post" asp-page-handler="Clear">
+                    <button type="submit" class="btn btn-outline-danger"><i class="bi bi-trash"></i> Vider le panier</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card shadow-sm summary-card">
+                <div class="card-body">
+                    <h2 class="h5 mb-3">Récapitulatif</h2>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span>Livraison</span><span class="text-success">Gratuite</span>
+                    </div>
+                    <hr />
+                    <div class="d-flex justify-content-between fs-5 fw-bold mb-3">
+                        <span>Total</span><span>@Model.Total.ToString("C")</span>
+                    </div>
+
+                    @* Vers la page de validation (Checkout) *@
+                    <a asp-page="/Checkout/Index" class="btn btn-primary w-100 btn-lg">
+                        <i class="bi bi-lock"></i> Valider le panier
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+}
